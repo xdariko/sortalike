@@ -30,3 +30,32 @@ image = PIL.ImageOps.exif_transpose(image)
 ```
 
 При сдаче лабораторной работы необходимо демонстрировать страницу с веб-интерфейсов (сгенерированную Streamlit, или же можно сделать свою реализацию) и программный код в репозитории. 
+
+## Запуск решения
+
+Сохраните архивы в `data/archives/` и выполните команду из корня проекта. [COCO128](https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip) · [Pascal VOC 2012](https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2012/index.html)
+
+```powershell
+python prepare_data.py data/archives/coco128.zip data/archives/VOCtrainval_11-May-2012.tar
+```
+
+Команда использует стандартную библиотеку Python. Она извлекает фотографии COCO128 в `data/train/` и фотографии Pascal VOC по списку `ImageSets/Main/train.txt` в `data/gallery/`. Изображения из `val` можно использовать как отдельные запросы. Для ручной подготовки достаточно разложить те же фотографии по этим двум каталогам. [COCO128](https://docs.ultralytics.com/datasets/detect/coco128/) · [Структура Pascal VOC 2012](https://www.robots.ox.ac.uk/~vgg/projects/pascal/VOC/voc2012/htmldoc/)
+
+Создайте окружение на Python 3.12–3.14 и установите зависимости.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Обучите словарь, проиндексируйте базу и запустите приложение.
+
+```powershell
+.\.venv\Scripts\python.exe prepare.py train
+.\.venv\Scripts\python.exe prepare.py index
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Обучение сохраняет словарь из 512 визуальных слов в `artifacts/vocabulary.pkl`. Индексация воспроизводимо выбирает 1 500 фотографий Pascal VOC и сохраняет их идентификаторы, пути и нормированные гистограммы в `artifacts/index.csv`. После повторного обучения запустите индексацию ещё раз.
+
+На странице загрузите изображение, укажите количество результатов и нажмите «Найти». Выдача отсортирована по возрастанию косинусного расстояния.
