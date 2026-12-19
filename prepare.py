@@ -4,7 +4,7 @@ import io
 import json
 import pickle
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from sklearn.cluster import KMeans
@@ -42,13 +42,18 @@ def image_paths(directory):
 
 def write_artifact(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=path.parent) as directory:
-        temporary_path = Path(directory) / path.name
-        temporary_path.write_bytes(content)
+    file = NamedTemporaryFile(dir=path.parent, delete=False)
+    temporary_path = Path(file.name)
+    try:
+        with file:
+            file.write(content)
         temporary_path.replace(path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
 
 
 def train_vocabulary(directory, output):
+    """Группируем дескрипторы SIFT в визуальные слова."""
     paths = image_paths(directory)
     blocks = []
     for path in paths:
@@ -78,6 +83,7 @@ def train_vocabulary(directory, output):
 
 
 def build_index(directory, vocabulary_path, output):
+    """Сохраняем путь и гистограмму каждого снимка галереи."""
     vocabulary = load_vocabulary(vocabulary_path)
     prefix = vocabulary_id(vocabulary)
     paths = image_paths(directory)

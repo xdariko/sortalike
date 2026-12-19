@@ -16,6 +16,7 @@ from retrieval import (
 
 @st.cache_resource
 def cached_search(vocabulary_mtime, index_mtime):
+    # При изменении словаря или индекса Streamlit обновит кэш.
     return load_search(VOCABULARY_PATH, INDEX_PATH, GALLERY_DIR)
 
 
@@ -36,7 +37,9 @@ except (OSError, TypeError, ValueError, EOFError, pickle.UnpicklingError) as err
 
 with st.form("search"):
     uploaded_file = st.file_uploader("Загрузите изображение", type=IMAGE_EXTENSIONS)
-    count = st.number_input("Число результатов", min_value=1, max_value=len(paths), value=min(5, len(paths)))
+    count = st.number_input(
+        "Число результатов", min_value=1, max_value=len(paths), value=min(5, len(paths))
+    )
     submitted = st.form_submit_button("Найти", type="primary")
 
 if not submitted:

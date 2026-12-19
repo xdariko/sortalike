@@ -29,6 +29,7 @@ def read_image(source):
 
 
 def extract_descriptors(image):
+    """Описываем окрестность каждой ключевой точки 128 числами."""
     gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
     sift = cv2.SIFT_create()
     _, descriptors = sift.detectAndCompute(gray, None)
@@ -38,6 +39,7 @@ def extract_descriptors(image):
 
 
 def encode_image(image, vocabulary):
+    """Строим нормированную гистограмму визуальных слов."""
     descriptors = extract_descriptors(image)
     if descriptors is None:
         return None
@@ -57,6 +59,7 @@ def load_vocabulary(path):
 
 
 def vocabulary_id(vocabulary):
+    """По центрам кластеров проверяем, каким словарём собран индекс."""
     return hashlib.sha256(vocabulary.cluster_centers_.tobytes()).hexdigest()[:16]
 
 
@@ -95,6 +98,7 @@ def load_search(vocabulary_path, index_path, gallery_dir):
 
 
 def search_images(neighbors, paths, query_vector, count):
+    """Возвращаем ближайшие фотографии в порядке роста расстояния."""
     count = min(count, len(paths))
     if count < 1:
         return []
